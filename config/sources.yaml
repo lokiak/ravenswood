@@ -1,0 +1,181 @@
+# Ravenswood Data Sources Configuration
+# Enable/disable sources and configure endpoints
+
+sources:
+  # ==========================================
+  # HubSpot CRM
+  # ==========================================
+  - name: hubspot
+    enabled: true
+    type: api
+    description: "HubSpot CRM data (deals, contacts, companies)"
+    config:
+      api_key: ${HUBSPOT_API_KEY}
+      base_url: "https://api.hubapi.com"
+      rate_limit_per_second: 10
+      endpoints:
+        # Deals pipeline
+        - name: deals
+          path: "/crm/v3/objects/deals"
+          staging_table: stg_hubspot_deals
+          properties:
+            - dealname
+            - amount
+            - closedate
+            - dealstage
+            - pipeline
+            - hubspot_owner_id
+            - createdate
+        
+        # Contacts
+        - name: contacts
+          path: "/crm/v3/objects/contacts"
+          staging_table: stg_hubspot_contacts
+          properties:
+            - email
+            - firstname
+            - lastname
+            - company
+            - phone
+            - lifecyclestage
+            - createdate
+        
+        # Companies
+        - name: companies
+          path: "/crm/v3/objects/companies"
+          staging_table: stg_hubspot_companies
+          properties:
+            - name
+            - domain
+            - industry
+            - numberofemployees
+            - annualrevenue
+            - createdate
+
+  # ==========================================
+  # Stripe Payments
+  # ==========================================
+  - name: stripe
+    enabled: true
+    type: api
+    description: "Stripe payment and subscription data"
+    config:
+      api_key: ${STRIPE_API_KEY}
+      base_url: "https://api.stripe.com/v1"
+      rate_limit_per_second: 25
+      endpoints:
+        # Charges (transactions)
+        - name: charges
+          path: "/charges"
+          staging_table: stg_stripe_charges
+          params:
+            limit: 100
+            expand:
+              - customer
+              - balance_transaction
+        
+        # Customers
+        - name: customers
+          path: "/customers"
+          staging_table: stg_stripe_customers
+          params:
+            limit: 100
+        
+        # Subscriptions (if applicable)
+        - name: subscriptions
+          path: "/subscriptions"
+          staging_table: stg_stripe_subscriptions
+          params:
+            limit: 100
+            expand:
+              - customer
+
+  # ==========================================
+  # Google Sheets (Optional)
+  # ==========================================
+  - name: google_sheets
+    enabled: false
+    type: sheets
+    description: "Google Sheets data import"
+    config:
+      credentials_path: ${GOOGLE_CREDENTIALS_PATH}
+      sheets:
+        # Example: Budget/forecast sheet
+        - name: annual_budget
+          spreadsheet_id: "YOUR_SHEET_ID_HERE"
+          sheet_name: "2024 Budget"
+          staging_table: stg_budget_2024
+          range: "A1:Z1000"
+        
+        # Example: Manual data entry
+        - name: sales_targets
+          spreadsheet_id: "YOUR_SHEET_ID_HERE"
+          sheet_name: "Q1 Targets"
+          staging_table: stg_sales_targets
+          range: "A1:E100"
+
+  # ==========================================
+  # Local CSV Files
+  # ==========================================
+  - name: local_csv
+    enabled: false
+    type: csv
+    description: "CSV/Excel files from local directory"
+    config:
+      directory: "./data/uploads"
+      files:
+        # Example: Historical data migration
+        - name: legacy_transactions
+          filename: "transactions_2023.csv"
+          staging_table: stg_legacy_transactions
+          delimiter: ","
+          encoding: "utf-8"
+        
+        # Example: Reference data
+        - name: product_catalog
+          filename: "products.xlsx"
+          staging_table: stg_products
+          sheet_name: "Products"  # For Excel files
+
+  # ==========================================
+  # Salesforce (Template - requires custom connector)
+  # ==========================================
+  - name: salesforce
+    enabled: false
+    type: api
+    description: "Salesforce CRM data"
+    config:
+      # Setup: https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/
+      instance_url: "https://yourorg.my.salesforce.com"
+      username: ${SALESFORCE_USERNAME}
+      password: ${SALESFORCE_PASSWORD}
+      security_token: ${SALESFORCE_SECURITY_TOKEN}
+      objects:
+        - Opportunity
+        - Account
+        - Contact
+        - Lead
+
+# ==========================================
+# Global Settings
+# ==========================================
+global_settings:
+  # Retry policy for failed API calls
+  retry:
+    max_attempts: 3
+    backoff_seconds: 5
+  
+  # Timeout for HTTP requests (seconds)
+  timeout_seconds: 30
+  
+  # Batch size for paginated requests
+  batch_size: 100
+  
+  # Lookback period for initial load (days)
+  initial_lookback_days: ${INITIAL_LOOKBACK_DAYS:-90}
+  
+  # Incremental load: only fetch updated records
+  incremental_enabled: true
+  
+  # Log raw API responses for debugging
+  log_raw_responses: false

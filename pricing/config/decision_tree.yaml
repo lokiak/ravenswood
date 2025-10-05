@@ -1,0 +1,94 @@
+# Decision tree for model recommendation
+# Based on: Excel "Decision Engine" sheet
+
+rules:
+  # Rule 1: Retainer
+  - name: "recurring_retainer"
+    priority: 1
+    conditions:
+      monthly_hours: ">= 15"
+      duration_months: ">= 3"
+      recurring: true
+    recommendation: "retainer"
+    confidence: 0.95
+    reasoning:
+      - "Ongoing work averages {monthly_hours} hours/month"
+      - "Expected duration of {duration_months} months"
+      - "Recurring nature justifies monthly retainer"
+    next_steps:
+      - "Use Retainer Builder to configure tiers"
+      - "Discuss Bronze/Silver/Gold options"
+      - "Set expectations on overage rates"
+    alternatives: ["project"]
+
+  # Rule 2: Productized
+  - name: "repeatable_productized"
+    priority: 2
+    conditions:
+      data_sources: "<= 3"
+      integrations: "<= 2"
+      model_training: false
+      repeatable: true
+    recommendation: "productized"
+    confidence: 0.90
+    reasoning:
+      - "Scope is repeatable with minimal customization"
+      - "Limited integrations ({integrations}) and sources ({data_sources})"
+      - "No model training required"
+    next_steps:
+      - "Select from pre-packaged products"
+      - "Standard delivery timeline"
+      - "Fixed pricing with clear scope"
+    alternatives: ["project"]
+
+  # Rule 3: Paid Discovery
+  - name: "high_uncertainty"
+    priority: 3
+    conditions:
+      risk_buffer_pct: ">= 0.30"
+    recommendation: "paid_discovery"
+    confidence: 0.85
+    reasoning:
+      - "High uncertainty (risk buffer {risk_buffer_pct:.0%})"
+      - "Requirements need clarification"
+      - "Technical feasibility needs validation"
+    next_steps:
+      - "1-2 week paid discovery sprint ($3k-5k)"
+      - "Deliver: requirements doc + technical spec + fixed quote"
+      - "Client can then decide to proceed or not"
+    alternatives: ["project"]
+
+  # Rule 4: Small Productized
+  - name: "simple_repeatable"
+    priority: 4
+    conditions:
+      data_sources: "<= 1"
+      integrations: "== 0"
+      default_days: "<= 5"
+    recommendation: "productized"
+    confidence: 0.80
+    reasoning:
+      - "Very simple scope (1 source, no integrations)"
+      - "Can be delivered in {default_days} days"
+      - "Perfect fit for productized offering"
+    next_steps:
+      - "Analytics Health Check or similar"
+      - "Fixed timeline and price"
+    alternatives: ["project"]
+
+  # Rule 5: Default to Project
+  - name: "default_project"
+    priority: 999
+    conditions:
+      default: true
+    recommendation: "project"
+    confidence: 0.70
+    reasoning:
+      - "Standard project scope"
+      - "Fixed deliverables with defined timeline"
+      - "Best fit for custom work"
+    next_steps:
+      - "Use Project Estimator for 3-tier pricing"
+      - "Scope discovery, build, QA phases"
+      - "Present Essential/Pro/Elite options"
+    alternatives: ["retainer", "productized"]

@@ -1,0 +1,44 @@
+# Test scenarios matching Excel examples
+
+scenarios:
+  baseline:
+    description: "Default Excel scenario"
+    inputs:
+      discovery_days: 2
+      build_days: 10
+      qa_days: 3
+      integrations_count: 2
+      data_sources_count: 3
+      pipelines_count: 2
+      dashboards_count: 2
+    expected:
+      total_days: 34.53
+      tier_pro: 42080.34
+
+  minimal:
+    description: "Smallest viable project"
+    inputs:
+      discovery_days: 1
+      build_days: 3
+      qa_days: 1
+      integrations_count: 0
+      data_sources_count: 1
+      pipelines_count: 1
+      dashboards_count: 1
+    expected_range:
+      tier_pro: [8000, 12000]
+
+  complex:
+    description: "Large complex project"
+    inputs:
+      discovery_days: 5
+      build_days: 20
+      qa_days: 5
+      integrations_count: 5
+      data_sources_count: 8
+      pipelines_count: 5
+      dashboards_count: 5
+      model_training_days: 10
+      complexity_multiplier: 1.5
+    expected_range:
+      tier_pro: [80000, 120000]

@@ -1,0 +1,219 @@
+# Ravenswood Data Quality Tests Configuration
+# Defines tests for each table, organized by tier
+
+# ==========================================
+# Tier-0 Tables (Mission-Critical)
+# SLA: Freshness ≤60min, Pass Rate ≥98%
+# ==========================================
+tier_0_tables:
+  
+  - table: core_customers
+    description: "Master customer entity table"
+    owner: "ops@yourcompany.com"
+    checks:
+      - name: freshness
+        type: freshness
+        max_age_minutes: 60
+        alert_on_fail: true
+        alert_channel: slack
+      
+      - name: pk_uniqueness
+        type: uniqueness
+        columns: [customer_id]
+        alert_on_fail: true
+      
+      - name: email_completeness
+        type: completeness
+        columns: [email, customer_id]
+        min_non_null_pct: 98
+      
+      - name: email_validity
+        type: validity
+        column: email
+        rule: regex
+        pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+      
+      - name: created_at_validity
+        type: validity
+        column: created_at
+        rule: range
+        min_value: "2020-01-01"
+        max_value: "now+1day"  # Allow slight future dates for timezone issues
+
+  - table: core_transactions
+    description: "All financial transactions"
+    owner: "finance@yourcompany.com"
+    checks:
+      - name: freshness
+        type: freshness
+        max_age_minutes: 60
+        alert_on_fail: true
+      
+      - name: pk_uniqueness
+        type: uniqueness
+        columns: [transaction_id]
+        alert_on_fail: true
+      
+      - name: amount_validity
+        type: validity
+        column: amount
+        rule: range
+        min_value: 0
+        max_value: 1000000  # Flag suspicious amounts over $1M
+      
+      - name: fk_consistency
+        type: foreign_key
+        column: customer_id
+        references:
+          table: core_customers
+          column: customer_id
+        allow_null: false
+      
+      - name: status_validity
+        type: validity
+        column: status
+        rule: enum
+        allowed_values:
+          - pending
+          - succeeded
+          - failed
+          - refunded
+
+# ==========================================
+# Tier-1 Tables (Important)
+# SLA: Freshness ≤24h, Pass Rate ≥95%
+# ==========================================
+tier_1_tables:
+
+  - table: core_deals
+    description: "Sales opportunities"
+    owner: "sales@yourcompany.com"
+    checks:
+      - name: freshness
+        type: freshness
+        max_age_hours: 24
+        alert_on_fail: false  # Daily digest only
+      
+      - name: pk_uniqueness
+        type: uniqueness
+        columns: [deal_id]
+      
+      - name: deal_stage_validity
+        type: validity
+        column: deal_stage
+        rule: enum
+        allowed_values:
+          - lead
+          - qualified
+          - proposal
+          - negotiation
+          - closed_won
+          - closed_lost
+      
+      - name: amount_sanity
+        type: validity
+        column: amount
+        rule: range
+        min_value: 0
+        max_value: 10000000
+        warn_only: true  # Don't fail, just warn on outliers
+
+  - table: marts_revops_monthly_revenue
+    description: "Monthly revenue rollup for dashboards"
+    owner: "ops@yourcompany.com"
+    checks:
+      - name: freshness
+        type: freshness
+        max_age_hours: 24
+      
+      - name: row_count_anomaly
+        type: anomaly
+        metric: row_count
+        method: zscore
+        threshold: 3
+        baseline_days: 30
+      
+      - name: revenue_sum_completeness
+        type: completeness
+        columns: [revenue_total]
+        min_non_null_pct: 100
+
+# ==========================================
+# Tier-2 Tables (Nice-to-have)
+# SLA: Freshness ≤7d, Pass Rate ≥90%
+# ==========================================
+tier_2_tables:
+
+  - table: stg_hubspot_contacts
+    description: "Raw HubSpot contacts staging"
+    owner: "data@yourcompany.com"
+    checks:
+      - name: freshness
+        type: freshness
+        max_age_days: 7
+      
+      - name: row_count_anomaly
+        type: anomaly
+        metric: row_count
+        method: zscore
+        threshold: 4  # More lenient
+        baseline_days: 30
+
+# ==========================================
+# Cross-Table Checks
+# ==========================================
+cross_table_checks:
+
+  - name: revenue_reconciliation
+    description: "Stripe charges should match revenue rollup"
+    type: reconciliation
+    left:
+      table: core_transactions
+      column: amount
+      filters:
+        status: succeeded
+    right:
+      table: marts_revops_monthly_revenue
+      column: revenue_total
+    tolerance_pct: 2  # Allow 2% variance
+    alert_on_fail: true
+
+  - name: customer_deal_integrity
+    description: "All deals should have valid customer references"
+    type: referential_integrity
+    child_table: core_deals
+    child_column: customer_id
+    parent_table: core_customers
+    parent_column: customer_id
+    orphan_threshold_pct: 1  # Alert if >1% orphan records
+
+# ==========================================
+# Global Quality Settings
+# ==========================================
+quality_settings:
+  # Run checks on this schedule
+  schedule:
+    tier_0: "*/15 * * * *"  # Every 15 minutes
+    tier_1: "0 */2 * * *"   # Every 2 hours
+    tier_2: "0 6 * * *"     # Daily at 6am
+  
+  # Alerting thresholds
+  alert_rules:
+    critical:
+      - tier: 0
+        fail_rate_pct: 2  # Alert if >2% of Tier-0 checks fail
+    warning:
+      - tier: 1
+        fail_rate_pct: 5
+  
+  # Retention policy for test results
+  retention:
+    results_days: 90
+    failures_days: 365  # Keep failures longer for analysis
+  
+  # Auto-remediation (if AI_FIX_ENABLED=true)
+  auto_fix:
+    enabled: ${AI_FIX_ENABLED:-false}
+    max_auto_fixes_per_run: 3
+    require_human_approval: true
+    create_github_pr: true

@@ -1,0 +1,44 @@
+# Retainer configuration
+# Based on: Excel "Retainer Builder" sheet
+
+monthly_hours:
+  support: 20
+  monitoring: 4
+  roadmap: 1
+  reporting: 2
+  training: 2
+
+costs:
+  monthly_tooling: 150
+  setup_fee: 2000
+
+tiers:
+  bronze:
+    name: "Bronze"
+    discount_pct: 0.10
+    includes:
+      - "Monthly support (20 hrs)"
+      - "Monitoring + alerting"
+      - "Monthly reporting"
+      - "Email support (48h response)"
+
+  silver:
+    name: "Silver"
+    discount_pct: 0.20
+    includes:
+      - "Everything in Bronze"
+      - "Quarterly roadmap"
+      - "Priority email support (24h)"
+      - "Monthly office hours"
+
+  gold:
+    name: "Gold"
+    discount_pct: 0.30
+    includes:
+      - "Everything in Silver"
+      - "Training sessions"
+      - "Slack support (4h response)"
+      - "SLA on Tier-0 tables"
+
+overage:
+  multiplier: 1.25  # 1.25x premium hourly rate

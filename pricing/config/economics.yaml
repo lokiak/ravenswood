@@ -1,0 +1,28 @@
+# Ravenswood Consulting - Economics Configuration
+# Configured for: Solo consultant / freelance business
+# Industry standard utilization: 70-80% for solo consultants
+
+economics:
+  # Primary inputs - Solo Consultant Model
+  annual_income_target: 120000        # Realistic solo target
+  overhead_multiplier: 1.12           # Modest overhead (software, insurance, taxes)
+  weeks_off_per_year: 8               # 4 weeks vacation + holidays
+  hours_per_week: 40
+  utilization_rate: 0.72              # Industry standard: 72% (1,267 billable hrs/year)
+  positioning_premium: 0.35           # Moderate premium (not boutique firm level)
+  minimum_engagement: 2500            # Lower floor for solo work
+  focus_hours_per_day: 6              # Deep work hours per day
+
+  # Multipliers
+  rush_multiplier: 1.25               # 25% premium for urgent work
+  complexity_multiplier_default: 1.0
+
+  # Value anchoring (% of client annual impact)
+  value_anchor_low_pct: 0.05          # 5% of annual impact
+  value_anchor_high_pct: 0.15         # 15% of annual impact (more conservative)
+
+  # Derived values (auto-calculated, shown for reference):
+  # With 72% utilization:
+  # billable_hours_per_year: ~1,267 hours (44 weeks × 40 hrs × 0.72)
+  # base_hourly_floor: ~$106/hr (($120K × 1.12) / 1,267)
+  # premium_hourly: ~$143/hr ($106 × 1.35)

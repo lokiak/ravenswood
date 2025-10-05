@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+venv/
+ENV/
+env/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Secrets & Credentials
+*.pem
+*.key
+config/google_credentials.json
+config/*_secrets.yaml
+
+# Data & Logs
+data/raw/*
+data/staging/*
+data/reports/*
+data/backups/*
+logs/*
+*.log
+
+# Keep directory structure but ignore contents
+!data/raw/.gitkeep
+!data/staging/.gitkeep
+!data/reports/.gitkeep
+!data/backups/.gitkeep
+!logs/.gitkeep
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker
+docker-compose.override.yml
+
+# Metabase
+metabase.db/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Temporary files
+*.tmp
+temp/
+tmp/
+
+# Generated documentation
+docs/_build/
+site/

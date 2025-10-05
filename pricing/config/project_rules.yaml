@@ -1,0 +1,49 @@
+# Project estimation rules
+# Based on: Excel "Project Estimator" sheet
+
+deliverable_costs:
+  # Base time allocations (days per unit)
+  discovery_day: 1.0
+  build_day: 1.0
+  qa_day: 1.0
+  model_training_day: 1.0
+
+  # Per-item costs (days) - Adjusted for AI-assisted development
+  integration: 0.2          # per integration (reduced 5x for AI assistance)
+  data_source: 0.1          # per data source (reduced 5x for AI assistance)
+  pipeline: 0.3             # per pipeline (reduced 6.7x for AI assistance)
+  dashboard: 0.25           # per dashboard (reduced 6x for AI assistance)
+
+overhead:
+  meetings_admin_pct: 0.05      # 5% for solo AI-assisted work (minimal coordination)
+  default_revision_rounds: 1
+  revision_effort_pct: 0.15     # Each revision is 15% (AI accelerates iterations)
+  default_risk_buffer_pct: 0.10 # 10% buffer (AI reduces uncertainty)
+
+project_tiers:
+  - name: "Essential"
+    label: "Lean scope, core deliverables"
+    multiplier: 0.9
+    description: "Minimal viable delivery"
+
+  - name: "Pro"
+    label: "Standard scope with buffer"
+    multiplier: 1.25
+    description: "Recommended tier with contingency"
+
+  - name: "Elite"
+    label: "Expanded scope + training"
+    multiplier: 1.6
+    description: "Full-service with knowledge transfer"
+
+defaults:
+  discovery_days: 0.5           # AI-assisted discovery (reduced 4x)
+  build_days: 2.0               # AI-assisted build (reduced 5x)
+  qa_days: 0.5                  # AI-assisted QA (reduced 6x)
+  integrations: 2
+  data_sources: 3
+  pipelines: 2
+  dashboards: 2
+  tooling_costs: 300
+  contractor_costs: 0
+  client_annual_impact: 200000
